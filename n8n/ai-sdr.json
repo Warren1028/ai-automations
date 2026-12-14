@@ -1,0 +1,1689 @@
+{
+  "name": "AI SDR (inbound loop and follow-ups)",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Inbound email webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sdr-inbound",
+        "options": {}
+      },
+      "webhookId": "ai-sdr-inbound"
+    },
+    {
+      "id": "26",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "readStatus": "unread"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        700
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        350
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "k1",
+              "name": "webhookToken",
+              "value": "CHANGE_ME_SHARED_SECRET",
+              "type": "string"
+            },
+            {
+              "id": "k2",
+              "name": "ghlToken",
+              "value": "PASTE_GHL_PRIVATE_INTEGRATION_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "k3",
+              "name": "ghlLocationId",
+              "value": "PASTE_GHL_LOCATION_ID",
+              "type": "string"
+            },
+            {
+              "id": "k4",
+              "name": "anthropicKey",
+              "value": "PASTE_ANTHROPIC_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "k5",
+              "name": "model",
+              "value": "claude-sonnet-5-5",
+              "type": "string"
+            },
+            {
+              "id": "k6",
+              "name": "senderName",
+              "value": "Alex",
+              "type": "string"
+            },
+            {
+              "id": "k7",
+              "name": "companyName",
+              "value": "Your Company",
+              "type": "string"
+            },
+            {
+              "id": "k8",
+              "name": "productPitch",
+              "value": "We build AI automations that answer leads in minutes and book meetings automatically.",
+              "type": "string"
+            },
+            {
+              "id": "k9",
+              "name": "bookingLink",
+              "value": "https://example.com/book",
+              "type": "string"
+            },
+            {
+              "id": "k10",
+              "name": "fromEmail",
+              "value": "alex@example.com",
+              "type": "string"
+            },
+            {
+              "id": "k11",
+              "name": "followUpDays",
+              "value": "3,7,15,28",
+              "type": "string"
+            },
+            {
+              "id": "k12",
+              "name": "maxFollowUps",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "k13",
+              "name": "maxPerRun",
+              "value": "50",
+              "type": "string"
+            },
+            {
+              "id": "k14",
+              "name": "pipelineId",
+              "value": "PASTE_GHL_PIPELINE_ID",
+              "type": "string"
+            },
+            {
+              "id": "k15",
+              "name": "pipelineStageId",
+              "value": "PASTE_GHL_STAGE_ID",
+              "type": "string"
+            },
+            {
+              "id": "k16",
+              "name": "sdrMailbox",
+              "value": "sdr@yourcompany.com",
+              "type": "string"
+            },
+            {
+              "id": "k17",
+              "name": "bookingProvider",
+              "value": "ghl",
+              "type": "string"
+            },
+            {
+              "id": "k18",
+              "name": "ghlCalendarId",
+              "value": "PASTE_GHL_CALENDAR_ID",
+              "type": "string"
+            },
+            {
+              "id": "k19",
+              "name": "googleCalendarId",
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "id": "k20",
+              "name": "timezone",
+              "value": "Asia/Manila",
+              "type": "string"
+            },
+            {
+              "id": "k21",
+              "name": "tzOffset",
+              "value": "+08:00",
+              "type": "string"
+            },
+            {
+              "id": "k22",
+              "name": "workStart",
+              "value": "9",
+              "type": "string"
+            },
+            {
+              "id": "k23",
+              "name": "workEnd",
+              "value": "17",
+              "type": "string"
+            },
+            {
+              "id": "k24",
+              "name": "slotMinutes",
+              "value": "30",
+              "type": "string"
+            },
+            {
+              "id": "k25",
+              "name": "slotsToOffer",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "k26",
+              "name": "daysAhead",
+              "value": "7",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Scheduled run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        350
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c4",
+              "leftValue": "={{ $json.timestamp !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5",
+      "name": "Split and clean",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        150
+      ],
+      "parameters": {
+        "jsCode": "// Two sources feed this node:\n//  - Gmail Trigger: one item per new email (the loop is automatic)\n//  - Webhook: ONE email, an array of emails, or {emails:[...]}\n// Output: one clean item per email, so every node after this runs once per email.\nconst cfg = $('Config').first().json;\nconst own = String(cfg.sdrMailbox || '').trim().toLowerCase();\nconst isBot = (addr, h) =>\n  /(^|[.\\-_])(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounce)/i.test(addr) ||\n  (h['auto-submitted'] && h['auto-submitted'] !== 'no') ||\n  /^(bulk|list|junk)$/i.test(h['precedence'] || '') ||\n  !!h['list-unsubscribe'];\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j.threadId && j.from) {                                   // ---- Gmail email\n    const f = (j.from.value || [])[0] || {};\n    const email = String(f.address || '').trim().toLowerCase();\n    const h = {}; Object.entries(j.headers || {}).forEach(([k, v]) => h[k.toLowerCase()] = v);\n    if (!email || email === own || isBot(email, h)) continue;   // never answer ourselves, bots or newsletters\n    const name = String(f.name || '').trim();\n    out.push({ json: { source: 'gmail', gmailMessageId: j.id, email, name,\n      firstName: name.split(' ')[0] || '', lastName: name.split(' ').slice(1).join(' '),\n      subject: String(j.subject || '').trim(), message: String(j.text || j.snippet || '').trim().slice(0, 4000) } });\n    continue;\n  }\n  const headers = j.headers || {};                              // ---- Webhook\n  if (headers['x-webhook-token'] !== cfg.webhookToken) continue;\n  const raw = j.body;\n  const list = Array.isArray(raw) ? raw : Array.isArray(raw && raw.emails) ? raw.emails : [raw];\n  for (const e of list) {\n    if (!e) continue;\n    const email = String(e.email || e.from || '').trim().toLowerCase();\n    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) || email === own) continue;\n    const name = String(e.name || e.full_name || '').trim();\n    out.push({ json: { source: 'webhook', gmailMessageId: '', email, name,\n      firstName: e.first_name || name.split(' ')[0] || '',\n      lastName: e.last_name || name.split(' ').slice(1).join(' '),\n      subject: String(e.subject || '').trim(), message: String(e.body || e.message || e.text || '').trim().slice(0, 4000) } });\n  }\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Upsert contact in GHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        150
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/upsert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ locationId: $('Config').first().json.ghlLocationId, firstName: $json.firstName, lastName: $json.lastName, email: $json.email, source: 'AI SDR inbound email', tags: ['sdr:active'] }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7",
+      "name": "Record inbound",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        150
+      ],
+      "parameters": {
+        "jsCode": "// Record every inbound email in the lead store and decide: first time or returning?\nconst cfg = $('Config').first().json;\nconst originals = $('Split and clean').all();\nconst sd = $getWorkflowStaticData('global');\nsd.leads = sd.leads || {};\nconst now = Date.now();\nconst out = [];\n$input.all().forEach((it, i) => {\n  const up = it.json;\n  const o = originals[i].json;\n  if (!up.contact || !up.contact.id) return;            // CRM upsert failed for this one: skip it, keep the batch going\n  const prev = sd.leads[o.email];\n  const firstTime = !prev;\n  const unsubscribed = /\\b(unsubscribe|stop (emailing|contacting)|remove me|do not contact)\\b/i.test(o.subject + ' ' + o.message);\n  sd.leads[o.email] = {\n    contactId: up.contact.id, name: o.name, firstSeen: prev ? prev.firstSeen : now,\n    lastInboundAt: now, lastInboundSnippet: o.message.slice(0, 1500), gmailMessageId: o.gmailMessageId || '', offeredSlots: prev ? (prev.offeredSlots || []) : [],\n    lastOutboundAt: prev ? prev.lastOutboundAt : null, lastOutboundSnippet: prev ? prev.lastOutboundSnippet : '',\n    followUpsSent: 0,                                    // they wrote to us, so the follow-up ladder restarts\n    pendingReply: !unsubscribed,\n    status: unsubscribed ? 'unsubscribed' : 'awaiting_reply',\n  };\n  const system = `You are ${cfg.senderName}, a sales development rep at ${cfg.companyName}. ${cfg.productPitch}\nWrite short, warm emails under 120 words. Never invent prices, features, customers or promises.\nIf you cannot answer from the pitch above, say a teammate will follow up. Offer this booking link when the person shows interest: ${cfg.bookingLink}\nReply with ONLY a JSON object: {\"subject\": string, \"body\": string (simple HTML using <p> tags), \"intent\": one of \"interested\",\"question\",\"meeting_request\",\"not_interested\",\"other\"}.`;\n  const prompt = `${firstTime ? 'FIRST-TIME contact: introduce yourself in one line, then answer them.' : 'RETURNING contact: continue the conversation, do not re-introduce yourself.'}\nContact name: ${o.name || 'unknown'}\nTheir subject: ${o.subject}\nTheir message:\n${o.message}\n\nOur previous message to them (may be empty):\n${sd.leads[o.email].lastOutboundSnippet}`;\n  out.push({ json: { kind: 'reply', email: o.email, name: o.name, contactId: up.contact.id, firstTime, unsubscribed, subject: o.subject, gmailMessageId: o.gmailMessageId || '', prevOffered: sd.leads[o.email].offeredSlots, system, prompt } });\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "8",
+      "name": "Unsubscribed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        150
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c8",
+              "leftValue": "={{ $json.unsubscribed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9",
+      "name": "Tag unsubscribed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1660,
+        50
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contactId }}/tags",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tags: ['sdr:unsubscribed'] }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "10",
+      "name": "Queue for AI draft",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        350
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "11",
+      "name": "Find due follow-ups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        700
+      ],
+      "parameters": {
+        "jsCode": "// Runs every hour. Finds leads who have not replied for long enough and queues one follow-up each.\nconst cfg = $('Config').first().json;\nconst days = String(cfg.followUpDays).split(',').map(s => Number(s.trim())).filter(Boolean);  // 3,7,15,28 -> then 28 forever\nconst maxFollowUps = Number(cfg.maxFollowUps) || 0;      // 0 = unlimited\nconst maxPerRun = Number(cfg.maxPerRun) || 50;\nconst sd = $getWorkflowStaticData('global');\nsd.leads = sd.leads || {};\nconst now = Date.now();\nconst due = [];\nfor (const [email, l] of Object.entries(sd.leads)) {\n  if (l.status !== 'awaiting_reply' || l.pendingReply || !l.lastOutboundAt) continue;\n  if (maxFollowUps && l.followUpsSent >= maxFollowUps) { l.status = 'done'; continue; }\n  const wait = days[Math.min(l.followUpsSent, days.length - 1)];\n  if (now - l.lastOutboundAt >= wait * 86400000) due.push([email, l, wait]);\n}\ndue.sort((a, b) => a[1].lastOutboundAt - b[1].lastOutboundAt);\nreturn due.slice(0, maxPerRun).map(([email, l, wait]) => {\n  const n = l.followUpsSent + 1;\n  const system = `You are ${cfg.senderName}, a sales development rep at ${cfg.companyName}. ${cfg.productPitch}\nWrite short, warm emails under 120 words. Never invent prices, features, customers or promises.\nIf you cannot answer from the pitch above, say a teammate will follow up. Offer this booking link when the person shows interest: ${cfg.bookingLink}\nReply with ONLY a JSON object: {\"subject\": string, \"body\": string (simple HTML using <p> tags), \"intent\": one of \"interested\",\"question\",\"meeting_request\",\"not_interested\",\"other\"}.`;\n  const prompt = `Write follow-up #${n}. They have not replied for ${wait} days since our last email.\nBe brief. Add one new angle or a light question. No guilt-tripping. Use intent \"other\".\nContact name: ${l.name || 'unknown'}\nOur last message to them:\n${l.lastOutboundSnippet}\nTheir last message to us:\n${l.lastInboundSnippet}`;\n  return { json: { kind: 'followup', email, name: l.name, contactId: l.contactId, followUpNumber: n, subject: '', gmailMessageId: l.gmailMessageId || '', prevOffered: l.offeredSlots || [], system, prompt } };\n});"
+      }
+    },
+    {
+      "id": "12",
+      "name": "AI draft (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2560,
+        350
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Config').first().json.anthropicKey }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config').first().json.model, max_tokens: 800, system: $json.system, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "13",
+      "name": "Parse draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2780,
+        350
+      ],
+      "parameters": {
+        "jsCode": "// Turn Claude's answer into a sendable email. If it is not valid JSON, do NOT send anything.\nconst q = $('Queue for AI draft').item.json;\nconst text = (($json.content || [])[0] || {}).text || '';\nlet d = null;\ntry { d = JSON.parse(text.replace(/^```(json)?|```$/gm, '').trim()); } catch (e) {}\nif (!d || !d.subject || !d.body) return { json: { ...q, ok: false, reason: 'AI output was not valid JSON' } };\nconst offeredNow = q.slots || [], before = q.prevOffered || [];\nconst offeredSlots = (Array.isArray(d.offered_slots) ? d.offered_slots : []).filter(x => offeredNow.includes(x));   // never trust invented times\nconst bookSlot = q.kind === 'reply' && before.concat(offeredNow).includes(d.book_slot) ? d.book_slot : null;\nconst intents = ['interested', 'question', 'meeting_request', 'not_interested', 'other'];\nconst footer = '<p style=\"font-size:12px;color:#777\">Reply \"stop\" and I will not email you again.</p>';\nconst subject = q.kind === 'followup' ? d.subject : (/^re:/i.test(q.subject) ? q.subject : 'Re: ' + (q.subject || d.subject));\nreturn { json: { ...q, ok: true, subject, html: d.body + footer, offeredSlots, bookSlot, intent: intents.includes(d.intent) ? d.intent : 'other' } };",
+        "mode": "runOnceForEachItem"
+      }
+    },
+    {
+      "id": "14",
+      "name": "Draft ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        350
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c14",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "29",
+      "name": "Is GHL calendar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1900,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c29",
+              "leftValue": "={{ $('Config').first().json.bookingProvider === 'ghl' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "30",
+      "name": "GHL free slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        460
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://services.leadconnectorhq.com/calendars/{{ $('Config').first().json.ghlCalendarId }}/free-slots?startDate={{ Date.now() }}&endDate={{ Date.now() + Number($('Config').first().json.daysAhead) * 86400000 }}&timezone={{ encodeURIComponent($('Config').first().json.timezone) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "31",
+      "name": "Google busy times",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        600
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/calendar/v3/freeBusy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ timeMin: new Date().toISOString(), timeMax: new Date(Date.now() + (Number($('Config').first().json.daysAhead) + 1) * 86400000).toISOString(), items: [{ id: $('Config').first().json.googleCalendarId }] }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "32",
+      "name": "Build slot offers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        520
+      ],
+      "parameters": {
+        "jsCode": "// Find open times (GHL calendar or Google Calendar) and add them to the AI prompt.\nconst cfg = $('Config').first().json;\nconst q = $('Queue for AI draft').item.json;\nconst N = Number(cfg.slotsToOffer) || 3, mins = Number(cfg.slotMinutes) || 30, ahead = Number(cfg.daysAhead) || 7;\nconst minStart = Date.now() + 2 * 3600000;               // nothing in the next 2 hours\nlet all = [];\ntry {\n  if (cfg.bookingProvider === 'ghl') {\n    for (const v of Object.values($json || {})) if (v && Array.isArray(v.slots)) all.push(...v.slots);\n  } else if ($json.calendars) {                          // Google: if the busy-times call failed we offer nothing\n    const m = /^([+-])(\\d\\d):(\\d\\d)$/.exec(cfg.tzOffset || '+00:00');\n    const off = (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));\n    const busy = ((($json.calendars[cfg.googleCalendarId] || {}).busy) || []).map(b => [Date.parse(b.start), Date.parse(b.end)]);\n    const pad = n => String(n).padStart(2, '0');\n    const local = new Date(Date.now() + off * 60000);\n    for (let d = 0; d <= ahead; d++) {\n      const day = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + d));\n      if ([0, 6].includes(day.getUTCDay())) continue;    // weekdays only\n      for (let t = Number(cfg.workStart) * 60; t + mins <= Number(cfg.workEnd) * 60; t += mins) {\n        const iso = `${day.getUTCFullYear()}-${pad(day.getUTCMonth() + 1)}-${pad(day.getUTCDate())}T${pad(Math.floor(t / 60))}:${pad(t % 60)}:00${cfg.tzOffset}`;\n        const st = Date.parse(iso), en = st + mins * 60000;\n        if (st < minStart || busy.some(([bs, be]) => st < be && en > bs)) continue;\n        all.push(iso);\n      }\n    }\n  }\n} catch (e) { all = []; }\nconst byDay = {};\nall.filter(x => Date.parse(x) >= minStart).forEach(x => (byDay[x.slice(0, 10)] = byDay[x.slice(0, 10)] || []).push(x));\nconst slots = Object.keys(byDay).sort().slice(0, N).map(d => byDay[d][Math.floor(byDay[d].length / 2)]);   // one mid-day slot per day\nconst extra = `\nAlso include \"offered_slots\" (array: the times you offered in this email, copied EXACTLY from the available list below, or []) and \"book_slot\" (the exact time from the previously offered list that the person accepted, or null). Only offer times from the available list. Write times readably and say the timezone is ${cfg.timezone}.`;\nconst prompt = q.prompt + `\n\nAvailable times (ISO): ${JSON.stringify(slots)}\nTimes we previously offered (ISO): ${JSON.stringify(q.prevOffered || [])}\nIf there are no available times, give the booking link instead.`;\nreturn { json: { ...q, slots, system: q.system + extra, prompt } };",
+        "mode": "runOnceForEachItem"
+      }
+    },
+    {
+      "id": "33",
+      "name": "Book slot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3220,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c33",
+              "leftValue": "={{ !!$json.bookSlot }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "34",
+      "name": "Booking in GHL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3440,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c34",
+              "leftValue": "={{ $('Config').first().json.bookingProvider === 'ghl' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "35",
+      "name": "Create GHL appointment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3660,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/calendars/events/appointments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ calendarId: $('Config').first().json.ghlCalendarId, locationId: $('Config').first().json.ghlLocationId, contactId: $json.contactId, startTime: $json.bookSlot, endTime: new Date(new Date($json.bookSlot).getTime() + Number($('Config').first().json.slotMinutes) * 60000).toISOString(), title: 'Intro call: ' + ($json.name || $json.email), appointmentStatus: 'confirmed', ignoreDateRange: false, toNotify: true }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "36",
+      "name": "Create Google event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3660,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{ encodeURIComponent($('Config').first().json.googleCalendarId) }}/events?sendUpdates=all",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ summary: 'Intro call: ' + ($json.name || $json.email), description: 'Booked by the AI SDR.', start: { dateTime: $json.bookSlot }, end: { dateTime: new Date(new Date($json.bookSlot).getTime() + Number($('Config').first().json.slotMinutes) * 60000).toISOString() }, attendees: [{ email: $json.email }] }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "37",
+      "name": "Back to draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3880,
+        560
+      ],
+      "parameters": {
+        "jsCode": "return { json: $('Parse draft').item.json };",
+        "mode": "runOnceForEachItem"
+      }
+    },
+    {
+      "id": "27",
+      "name": "Via Gmail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4100,
+        380
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c27",
+              "leftValue": "={{ !!$json.gmailMessageId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "28",
+      "name": "Reply via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4320,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "reply",
+        "messageId": "={{ $json.gmailMessageId }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "15",
+      "name": "Send email via GHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4320,
+        250
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/conversations/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: 'Email', contactId: $json.contactId, subject: $json.subject, html: $json.html, emailFrom: $('Config').first().json.fromEmail }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "16",
+      "name": "Record sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Only reached when GHL confirmed the email was sent.\nconst p = $('Parse draft').item.json;\nconst sd = $getWorkflowStaticData('global');\nconst l = sd.leads[p.email];\nconst plain = p.html.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 1500);\nl.lastOutboundAt = Date.now();\nl.lastOutboundSnippet = plain;\nl.pendingReply = false;\nif (p.kind === 'followup') l.followUpsSent += 1;\nelse l.status = p.intent === 'not_interested' ? 'done' : 'awaiting_reply';\nl.offeredSlots = p.offeredSlots || [];\nif (p.bookSlot) { l.status = 'booked'; l.bookedSlot = p.bookSlot; l.offeredSlots = []; }   // booked leads leave the follow-up ladder\nreturn { json: { ...p, status: l.status, followUpsSent: l.followUpsSent } };",
+        "mode": "runOnceForEachItem"
+      }
+    },
+    {
+      "id": "17",
+      "name": "Log note in GHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4760,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contactId }}/notes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: 'AI SDR ' + ($json.kind === 'followup' ? 'follow-up #' + $json.followUpNumber : 'reply (' + $json.intent + ')') + ' sent.\\nSubject: ' + $json.subject + ($json.bookSlot ? '\\nBOOKED: ' + $json.bookSlot : '') }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "18",
+      "name": "Reply to a lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4980,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c18",
+              "leftValue": "={{ $('Record sent').item.json.kind === 'reply' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "19",
+      "name": "Tag by intent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5200,
+        250
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Record sent').item.json.contactId }}/tags",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tags: ['sdr:' + $('Record sent').item.json.intent.replace('_', '-')].concat($('Record sent').item.json.bookSlot ? ['sdr:booked'] : []) }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "20",
+      "name": "Hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5420,
+        250
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c20",
+              "leftValue": "={{ ['interested', 'meeting_request'].includes($('Record sent').item.json.intent) || !!$('Record sent').item.json.bookSlot }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "21",
+      "name": "Create opportunity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5640,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/opportunities/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pipelineId: $('Config').first().json.pipelineId, locationId: $('Config').first().json.ghlLocationId, name: 'AI SDR: ' + ($('Record sent').item.json.name || $('Record sent').item.json.email), pipelineStageId: $('Config').first().json.pipelineStageId, status: 'open', contactId: $('Record sent').item.json.contactId }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "22",
+      "name": "Meeting requested?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5860,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c22",
+              "leftValue": "={{ $('Record sent').item.json.intent === 'meeting_request' || !!$('Record sent').item.json.bookSlot }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "23",
+      "name": "Create task for human",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6080,
+        150
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Record sent').item.json.contactId }}/tasks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: ($('Record sent').item.json.bookSlot ? 'Meeting booked with ' : 'Confirm meeting with ') + ($('Record sent').item.json.name || $('Record sent').item.json.email), body: $('Record sent').item.json.bookSlot ? 'Booked by the AI SDR for ' + $('Record sent').item.json.bookSlot + '. Prepare for the call.' : 'The AI SDR offered the booking link. Check the calendar and follow up personally.', dueDate: new Date(Date.now() + 86400000).toISOString(), completed: false }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "24",
+      "name": "Mark send failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Parse draft').item.json;\nconst sd = $getWorkflowStaticData('global');\nif (sd.leads && sd.leads[p.email]) { sd.leads[p.email].pendingReply = false; sd.leads[p.email].status = 'send_failed'; }\nreturn { json: p };",
+        "mode": "runOnceForEachItem"
+      }
+    },
+    {
+      "id": "25",
+      "name": "Note send failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4540,
+        800
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $('Parse draft').item.json.contactId }}/notes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.ghlToken }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: 'AI SDR could not send or book. Reason: ' + ($('Parse draft').item.json.reason || 'send or booking error') + '. Needs a human.' }) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "s1",
+      "name": "Note s1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -120
+      ],
+      "parameters": {
+        "content": "## Lane A: inbound email loop\nGmail Trigger (or webhook) -> one item per email -> upsert in GHL -> record (first time?) -> Claude drafts -> send -> record again",
+        "height": 520,
+        "width": 1500,
+        "color": 4
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Note s2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        560
+      ],
+      "parameters": {
+        "content": "## Lane B: follow-ups (runs hourly)\nNo reply for 3, then 7, then 15, then every 28 days. Any inbound email resets the ladder.",
+        "height": 360,
+        "width": 1500,
+        "color": 5
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Note s3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        100
+      ],
+      "parameters": {
+        "content": "## Shared: draft, send, record, CRM automations\nBoth lanes meet at 'Queue for AI draft'. Hot leads get an opportunity; meeting requests also get a task for a human.",
+        "height": 800,
+        "width": 4400,
+        "color": 6
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inbound email webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Scheduled run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduled run?": {
+      "main": [
+        [
+          {
+            "node": "Find due follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split and clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split and clean": {
+      "main": [
+        [
+          {
+            "node": "Upsert contact in GHL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert contact in GHL": {
+      "main": [
+        [
+          {
+            "node": "Record inbound",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record inbound": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribed?": {
+      "main": [
+        [
+          {
+            "node": "Tag unsubscribed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue for AI draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find due follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Queue for AI draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue for AI draft": {
+      "main": [
+        [
+          {
+            "node": "Is GHL calendar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is GHL calendar?": {
+      "main": [
+        [
+          {
+            "node": "GHL free slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google busy times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL free slots": {
+      "main": [
+        [
+          {
+            "node": "Build slot offers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google busy times": {
+      "main": [
+        [
+          {
+            "node": "Build slot offers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build slot offers": {
+      "main": [
+        [
+          {
+            "node": "AI draft (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI draft (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Parse draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse draft": {
+      "main": [
+        [
+          {
+            "node": "Draft ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft ok?": {
+      "main": [
+        [
+          {
+            "node": "Book slot?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book slot?": {
+      "main": [
+        [
+          {
+            "node": "Booking in GHL?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Via Gmail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking in GHL?": {
+      "main": [
+        [
+          {
+            "node": "Create GHL appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Google event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GHL appointment": {
+      "main": [
+        [
+          {
+            "node": "Back to draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google event": {
+      "main": [
+        [
+          {
+            "node": "Back to draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back to draft": {
+      "main": [
+        [
+          {
+            "node": "Via Gmail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Via Gmail?": {
+      "main": [
+        [
+          {
+            "node": "Reply via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email via GHL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply via Gmail": {
+      "main": [
+        [
+          {
+            "node": "Record sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email via GHL": {
+      "main": [
+        [
+          {
+            "node": "Record sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record sent": {
+      "main": [
+        [
+          {
+            "node": "Log note in GHL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log note in GHL": {
+      "main": [
+        [
+          {
+            "node": "Reply to a lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a lead?": {
+      "main": [
+        [
+          {
+            "node": "Tag by intent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tag by intent": {
+      "main": [
+        [
+          {
+            "node": "Hot lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Create opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Create opportunity": {
+      "main": [
+        [
+          {
+            "node": "Meeting requested?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting requested?": {
+      "main": [
+        [
+          {
+            "node": "Create task for human",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Mark send failed": {
+      "main": [
+        [
+          {
+            "node": "Note send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": ""
+  },
+  "tags": []
+}
